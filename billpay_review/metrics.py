@@ -42,15 +42,16 @@ from .parser import (
     read_csv_rows,
 )
 
-# Exact Annex 1 boundaries
+# Exact Annex 1 boundaries (half-open upper bounds safely include fractional seconds)
 IMMATURE_CUTOFF = datetime(2026, 1, 8, 0, 0, 0)
 ACTIVE_START = datetime(2026, 5, 1, 0, 0, 0)
-ACTIVE_END = datetime(2026, 7, 5, 23, 59, 59)
+ACTIVE_END_EXCLUSIVE = datetime(2026, 7, 6, 0, 0, 0)
 
 Q2_START_DATE = date(2026, 4, 1)
 Q2_END_DATE = date(2026, 6, 30)
+CUT_END_DATE = date(2026, 7, 5)
 Q2_START_DT = datetime(2026, 4, 1, 0, 0, 0)
-Q2_END_DT = datetime(2026, 6, 30, 23, 59, 59)
+Q2_END_EXCLUSIVE = datetime(2026, 7, 1, 0, 0, 0)
 Q2_MONTHS: Set[Tuple[int, int]] = {(2026, 4), (2026, 5), (2026, 6)}
 Q2_TOTAL_DAYS = (Q2_END_DATE - Q2_START_DATE).days + 1  # 91 days
 
@@ -130,10 +131,10 @@ def compute_company_review(data_dir: Path) -> List[Dict[str, str]]:
         if not cid or created_at is None:
             continue
 
-        if ACTIVE_START <= created_at <= ACTIVE_END:
+        if ACTIVE_START <= created_at < ACTIVE_END_EXCLUSIVE:
             active_companies.add(cid)
 
-        if Q2_START_DT <= created_at <= Q2_END_DT:
+        if Q2_START_DT <= created_at < Q2_END_EXCLUSIVE:
             q2_settled_count[cid] += 1
             if pid not in auto_allocated_payments:
                 q2_not_auto_count[cid] += 1
@@ -146,7 +147,8 @@ def compute_company_review(data_dir: Path) -> List[Dict[str, str]]:
             continue
         cid = (row.get("company_id") or "").strip()
         start = parse_date(row.get("period_start"))
-        end = parse_date(row.get("period_end"))
+        raw_end = (row.get("period_end") or "").strip()
+        end = parse_date(raw_end) if raw_end else CUT_END_DATE
         if not cid or start is None or end is None:
             continue
 

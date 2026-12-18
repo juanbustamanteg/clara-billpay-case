@@ -297,6 +297,115 @@ class TestCompanyReview(unittest.TestCase):
                 )
                 self.assertEqual(len(list(reader)), 5)
 
+    def test_edge_cases_fractional_seconds_multi_allocations_and_precedence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "data"
+            base.mkdir()
+            # C_EDGE1: activated 2026-01-07 23:59:59.999 (NOT immature), DISCONNECTED coverage,
+            # but has a SETTLED payment on 2026-07-05 23:59:59.500 -> ACTIVE beats INSUFFICIENT_DATA.
+            # Also has 2 Q2 settled payments:
+            #   P_MIXED: 1 AUTO + 1 MANUAL allocation -> counts as AUTO-matched
+            #   P_DOUBLE_MAN: 2 MANUAL allocations -> counts ONCE as not_auto_matched (share = 1/2 = 0.500)
+            _write_csv(
+                base / "companies.csv",
+                ["company_id", "activated_at"],
+                [{"company_id": "C_EDGE1", "activated_at": "2026-01-07 23:59:59.999"}],
+            )
+            _write_csv(
+                base / "data_coverage.csv",
+                ["company_id", "period_start", "period_end", "status", "reason"],
+                [
+                    {
+                        "company_id": "C_EDGE1",
+                        "period_start": "2026-04-01",
+                        "period_end": "2026-06-30",
+                        "status": "DISCONNECTED",
+                        "reason": "SAT_REVOKED",
+                    }
+                ],
+            )
+            _write_csv(
+                base / "obligations.csv",
+                ["obligation_id", "company_id", "due_at", "amount_mxn", "settled_channel"],
+                [],
+            )
+            _write_csv(
+                base / "payments.csv",
+                ["payment_id", "company_id", "created_at", "status", "amount_mxn"],
+                [
+                    {
+                        "payment_id": "P_MIXED",
+                        "company_id": "C_EDGE1",
+                        "created_at": "2026-06-30 23:59:59.999",
+                        "status": "SETTLED",
+                        "amount_mxn": "500.00",
+                    },
+                    {
+                        "payment_id": "P_DOUBLE_MAN",
+                        "company_id": "C_EDGE1",
+                        "created_at": "2026-04-10 08:00:00",
+                        "status": "SETTLED",
+                        "amount_mxn": "300.00",
+                    },
+                    {
+                        "payment_id": "P_JUL_FRAC",
+                        "company_id": "C_EDGE1",
+                        "created_at": "2026-07-05 23:59:59.500",
+                        "status": "SETTLED",
+                        "amount_mxn": "100.00",
+                    },
+                ],
+            )
+            _write_csv(
+                base / "payment_allocations.csv",
+                ["payment_id", "obligation_id", "method", "allocated_at"],
+                [
+                    {
+                        "payment_id": "P_MIXED",
+                        "obligation_id": "O1",
+                        "method": "AUTO",
+                        "allocated_at": "2026-07-01 10:00:00",
+                    },
+                    {
+                        "payment_id": "P_MIXED",
+                        "obligation_id": "O2",
+                        "method": "MANUAL",
+                        "allocated_at": "2026-07-02 10:00:00",
+                    },
+                    {
+                        "payment_id": "P_DOUBLE_MAN",
+                        "obligation_id": "O3",
+                        "method": "MANUAL",
+                        "allocated_at": "2026-04-12 10:00:00",
+                    },
+                    {
+                        "payment_id": "P_DOUBLE_MAN",
+                        "obligation_id": "O4",
+                        "method": "MANUAL",
+                        "allocated_at": "2026-04-12 10:05:00",
+                    },
+                ],
+            )
+            _write_csv(
+                base / "monthly_economics.csv",
+                ["company_id", "month", "contribution_mxn"],
+                [],
+            )
+            _write_csv(base / "matching_sessions.csv", ["company_id"], [])
+            _write_csv(base / "dashboard_snapshot.csv", ["cohort_month"], [])
+
+            rows = compute_company_review(base)
+            self.assertEqual(len(rows), 1)
+            row = rows[0]
+            self.assertEqual(row["retention_state"], "ACTIVE")
+            self.assertEqual(row["not_auto_matched_share_3m"], "0.500")
+            self.assertEqual(row["contribution_3m_mxn"], "0.00")
+
+    def test_missing_required_file_raises(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FileNotFoundError):
+                compute_company_review(Path(tmp))
+
 
 if __name__ == "__main__":
     unittest.main()

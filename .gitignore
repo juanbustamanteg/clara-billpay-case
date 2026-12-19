@@ -6,3 +6,7 @@ __pycache__/
 .venv/
 venv/
 company_review.csv
+action_queue.csv
+billpay_report.html
+mock_data/
+mock_outputs/

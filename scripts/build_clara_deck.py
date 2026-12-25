@@ -1,8 +1,7 @@
-"""Build a Senior/Lead PM Executive Strategy Deck for Clara BillPay Mexico.
+"""Build a Captain-Led, Visual-First Executive Strategy Deck for Clara BillPay Mexico.
 
-Aligned 100% to Clara's official brand identity (#031E4D Deep Navy, #0853B6 Primary Blue,
-#AAC2FE Accent Blue, #F6F8FC Light Canvas, official Clara SVG/PNG logos).
-Written in executive Product Leadership language — zero code jargon, zero raw CSV schemas.
+Zero walls of text. Real 2x Retina data charts + 2x2 Competitive Matrix + Visual Roadmap +
+Monday-Morning Business Activations. Aligned 100% to Clara's official brand identity.
 """
 
 from pathlib import Path
@@ -30,6 +29,7 @@ AMBER_TXT = RGBColor(0xB4, 0x53, 0x09)
 
 ROOT = Path("/Users/bernabebustamante/CLAUDE CODE Juan/CAREER/RECLUTAMIENTO/clara/05-casos-practicos")
 ASSETS = ROOT / "clara-billpay-case" / "assets"
+CHARTS = ASSETS / "charts"
 LOGO_WHITE = ASSETS / "clara-logo-white.png"
 LOGO_NAVY = ASSETS / "clara-logo-navy.png"
 OUT_PPTX = ROOT / "2026-12-25-presentacion-billpay-mx.pptx"
@@ -84,7 +84,7 @@ def add_text(slide, x, y, w, h, text, size=14, bold=False, italic=False, color=T
     return tb
 
 
-def add_bullets(slide, x, y, w, h, items, size=13, color=TEXT_DARK, space_after=10):
+def add_bullets(slide, x, y, w, h, items, size=12.5, color=TEXT_DARK, space_after=8):
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -118,187 +118,156 @@ def add_header(slide, kicker, title, slide_num, footer_text):
     set_bg(slide, BG_LIGHT)
     add_box(slide, 0, 0, 13.333, 0.08, BLUE)
     if LOGO_NAVY.is_file():
-        slide.shapes.add_picture(str(LOGO_NAVY), Inches(11.35), Inches(0.26), width=Inches(1.55))
-    add_text(slide, 0.55, 0.22, 10.2, 0.28, kicker, size=10, bold=True, color=BLUE)
-    add_text(slide, 0.55, 0.48, 10.6, 0.52, title, size=22, bold=True, color=NAVY)
-    add_box(slide, 0.55, 1.08, 12.23, 0.02, ACCENT)
-    add_text(slide, 0.55, 7.08, 11.2, 0.28, footer_text, size=9.2, color=MUTED)
-    add_text(slide, 12.1, 7.08, 0.7, 0.28, f"{slide_num} / 9", size=9.2, bold=True, color=NAVY, align=PP_ALIGN.RIGHT)
+        slide.shapes.add_picture(str(LOGO_NAVY), Inches(11.35), Inches(0.25), width=Inches(1.55))
+    add_text(slide, 0.55, 0.20, 10.2, 0.26, kicker, size=10, bold=True, color=BLUE)
+    add_text(slide, 0.55, 0.45, 10.6, 0.50, title, size=21.5, bold=True, color=NAVY)
+    add_box(slide, 0.55, 1.03, 12.23, 0.02, ACCENT)
+    add_text(slide, 0.55, 7.10, 11.2, 0.26, footer_text, size=9, color=MUTED)
+    add_text(slide, 12.1, 7.10, 0.7, 0.26, f"{slide_num} / 9", size=9, bold=True, color=NAVY, align=PP_ALIGN.RIGHT)
 
 
-def add_kpi_card(slide, x, y, w, h, label, value, sub, accent=BLUE):
-    add_rect(slide, x, y, w, h, WHITE, BORDER, 1)
-    add_box(slide, x, y, w, 0.07, accent)
-    add_text(slide, x + 0.18, y + 0.15, w - 0.36, 0.26, label.upper(), size=9, bold=True, color=MUTED)
-    add_text(slide, x + 0.18, y + 0.42, w - 0.36, 0.48, value, size=24, bold=True, color=NAVY)
-    add_text(slide, x + 0.18, y + 0.94, w - 0.36, 0.44, sub, size=10.5, color=MUTED)
+def add_activation_bar(slide, y, label, text, bg=SOFT_BLUE, accent=BLUE):
+    add_rect(slide, 0.55, y, 12.23, 0.96, bg, ACCENT if bg == SOFT_BLUE else BORDER, 1)
+    add_box(slide, 0.55, y, 0.12, 0.96, accent)
+    add_text(slide, 0.82, y + 0.10, 11.75, 0.24, label.upper(), size=9.5, bold=True, color=accent)
+    add_text(slide, 0.82, y + 0.36, 11.75, 0.52, text, size=12.5, bold=True, color=NAVY)
 
 
-# ================= SLIDE 1: EXECUTIVE COVER =================
+# ================= SLIDE 1: COVER =================
 s1 = prs.slides.add_slide(BLANK)
 set_bg(s1, NAVY)
 add_box(s1, 0, 0, 0.22, 7.5, BLUE)
 add_box(s1, 0.22, 0, 0.06, 7.5, ACCENT)
 if LOGO_WHITE.is_file():
     s1.shapes.add_picture(str(LOGO_WHITE), Inches(0.85), Inches(0.85), width=Inches(2.45))
-add_text(s1, 0.85, 2.05, 11.5, 0.38, "PRODUCT STRATEGY REVIEW  •  PAYMENTS MEXICO", size=12, bold=True, color=ACCENT)
-add_text(s1, 0.85, 2.48, 11.4, 1.35, "BillPay Mexico:\nTwo-Quarter Growth & Retention Strategy", size=38, bold=True, color=WHITE)
+add_text(s1, 0.85, 2.05, 11.5, 0.36, "PAYMENTS MEXICO  •  TWO-QUARTER STRATEGIC MANDATE", size=12, bold=True, color=ACCENT)
+add_text(s1, 0.85, 2.48, 11.4, 1.35, "BillPay Mexico:\nFrom Payments Rail to Financing Moat", size=38, bold=True, color=WHITE)
 add_text(
-    s1, 0.85, 4.18, 10.6, 0.8,
-    "Protecting our core working-capital franchise, fixing mid-market reconciliation friction, and allocating Q3–Q4 squad capacity with financial discipline.",
+    s1, 0.85, 4.18, 10.6, 0.82,
+    "Where we are taking BillPay in Q3–Q4 2026, why we are stopping subsidies to fix mid-market reconciliation, and what every team activates Monday morning.",
     size=17, color=ACCENT
 )
 add_box(s1, 0.85, 5.38, 11.4, 0.02, BLUE)
-add_text(s1, 0.85, 5.62, 11.4, 0.34, "Juan Bustamante  |  Product Lead Candidate, BillPay Mexico", size=13, bold=True, color=WHITE)
-add_text(s1, 0.85, 6.00, 11.4, 0.34, "Prepared for Clara Payments Leadership  •  July 6, 2026", size=11.5, color=ACCENT)
+add_text(s1, 0.85, 5.62, 11.4, 0.34, "Juan Bustamante  |  Product Lead, Payments Mexico", size=13, bold=True, color=WHITE)
+add_text(s1, 0.85, 6.00, 11.4, 0.34, "Clara Leadership Strategy Review  •  July 6, 2026", size=11.5, color=ACCENT)
 
 
-# ================= SLIDE 2: EXECUTIVE DECISION (THE BET) =================
+# ================= SLIDE 2: THE CAPTAIN'S MANDATE =================
 s2 = prs.slides.add_slide(BLANK)
-add_header(s2, "01 / EXECUTIVE DECISION", "Protect High-Margin Financing — Do Not Subsidize Churn", 2,
-           "Strategic Thesis: Clara BillPay Mexico Q3–Q4 2026 Investment Review")
+add_header(s2, "01 / THE CAPTAIN'S CALL", "Stop Fighting a MXN 9 Price War — Protect Our Credit Franchise", 2,
+           "Strategic Mandate: Align Product, Sales, CS & Finance around BillPay's true profit engine")
 
-add_kpi_card(s2, 0.55, 1.30, 2.9, 1.44, "Core Profit Engine", "99.4%", "of Q2 gross margin comes from working-capital financing", BLUE)
-add_kpi_card(s2, 3.66, 1.30, 2.9, 1.44, "Real Mature Churn", "26.7%", "Nearly half of the 50% 'inactivity' alarm is noise", NAVY)
-add_kpi_card(s2, 6.77, 1.30, 2.9, 1.44, "Active Value at Risk", "MXN 8.57M/yr", "152 mid-market accounts bleeding share from friction", RED_TXT)
-add_kpi_card(s2, 9.88, 1.30, 2.9, 1.44, "Recommended Bet", "+MXN 1.03M", "Net 12m contrib. • 32/72 wks (~6.3m payback)", GREEN_TXT)
-
-add_rect(s2, 0.55, 2.96, 12.23, 3.88, WHITE, BORDER, 1)
-add_text(s2, 0.80, 3.16, 11.7, 0.34, "Three Strategic Decisions for Q3–Q4 2026", size=15, bold=True, color=NAVY)
-add_bullets(s2, 0.80, 3.60, 11.7, 3.05, [
-    "1. Say NO to reviving last year's 0% financing promo: It attracted subsidy-hunters (57% unprofitable lifetime) and created the artificial month-5 retention drop.",
-    "2. Fix the real retention leak — Mid-Market month-end reconciliation: Mid-market accounts drive 71% of profit, yet churn jumps 5.5x when bulk payments fail to auto-match to invoices.",
-    "3. Defer the Collections pilot until retention is secured: Collections delivers negative 12-month net contribution (-MXN 433K), depends on a 6–10 week Lending policy change, and risks cannibalizing our 1.5% credit spread with a 0.3% fee.",
-    "4. Pair delivery with true retention measurement: Replace the misleading 30-day inactivity metric and gate rollout with a controlled experiment and hard pivot triggers."
-], size=13.5, space_after=11)
-
-
-# ================= SLIDE 3: BUSINESS MODEL & MEASUREMENT REALITY =================
-s3 = prs.slides.add_slide(BLANK)
-add_header(s3, "02 / BUSINESS DIAGNOSIS", "BillPay Is a Financing Franchise — And Half the Churn Alarm Is Illusion", 3,
-           "Diagnosis based on 1,200 companies and Q2 2026 unit economics (MXN 7.79M quarterly contribution)")
-
-add_rect(s3, 0.55, 1.32, 5.95, 5.48, WHITE, BORDER, 1)
-add_box(s3, 0.55, 1.32, 5.95, 0.08, BLUE)
-add_text(s3, 0.80, 1.55, 5.45, 0.36, "Where Value Actually Lives", size=15.5, bold=True, color=NAVY)
-add_bullets(s3, 0.80, 2.04, 5.45, 4.5, [
-    "Financing drives 99.4% of gross margin: MXN 7.80M/quarter from our 1.5% net credit spread (2.0% fee minus 0.5% cost of funds).",
-    "SPEI fees are a break-even utility: Net transfer margin (MXN 50.7K/quarter) does not even cover Q2 support costs (MXN 58.9K).",
-    "Mid-Market is the profit anchor: Companies with 51+ employees generate MXN 5.55M/quarter — 71% of total BillPay contribution.",
-    "Strategic Implication: We win by making BillPay the effortless AP workflow for credit-using mid-market teams, not by fighting a MXN 9 price war."
-], size=13.2, space_after=12)
-
-add_rect(s3, 6.83, 1.32, 5.95, 5.48, WHITE, BORDER, 1)
-add_box(s3, 6.83, 1.32, 5.95, 0.08, NAVY)
-add_text(s3, 7.08, 1.55, 5.45, 0.36, "Why the 50% 'Inactivity' Chart Misleads Leadership", size=15.5, bold=True, color=NAVY)
-add_bullets(s3, 7.08, 2.04, 5.45, 4.5, [
-    "The false alarm: Calling any company without a 30-day payment 'inactive' flags 454 of 900 mature customers (50.4%).",
-    "47% of flagged accounts did NOT churn: 94 paid recently (within 60 days), 90 had nothing due (bimonthly RCV/INFONAVIT, schools, project contractors), and 30 lost SAT/ERP sync.",
-    "True churn is 26.7% (240 accounts): And more than half of those (135) were unprofitable promo cohorts leaving after day 120.",
-    "The real business loss: Just 81 non-promo mid-market accounts represent MXN 3.86M/yr in lost contribution (75% of all real churn value)."
-], size=13.2, space_after=12)
-
-
-# ================= SLIDE 4: DISPROVING THE PRICE & PROMO MYTH =================
-s4 = prs.slides.add_slide(BLANK)
-add_header(s4, "03 / TESTING THE PRICING HYPOTHESIS", "Why Reviving Discounts Would Destroy Value — Not Save Customers", 4,
-           "Evidence: Cohort retention curves, lifetime profitability, and post-April competitor impact")
-
-add_rect(s4, 0.55, 1.32, 5.95, 5.48, WHITE, BORDER, 1)
-add_box(s4, 0.55, 1.32, 5.95, 0.08, RED_TXT)
-add_text(s4, 0.80, 1.55, 5.45, 0.36, "Last Year's 0% Promo Created the Month-5 Cliff", size=15, bold=True, color=NAVY)
-add_bullets(s4, 0.80, 2.04, 5.45, 4.5, [
-    "Post-promo collapse: Promo cohorts plunged -27.2 pp right after day 120 (84% to 56%), while organic cohorts held flat (-1.2 pp).",
-    "Negative unit economics: 57% of promo customers (170 of 300) never turned profitable; lapsed promo accounts lost MXN 122K in direct contribution.",
-    "High hidden cost: Financing MXN 158M at 0% cost MXN 0.79M in funding plus MXN 3.2M in foregone revenue.",
-    "Lesson for Product & Sales: Subsidizing price attracts opportunistic SMBs who revert to their bank the moment normal pricing begins."
-], size=13, space_after=12)
-
-add_rect(s4, 6.83, 1.32, 5.95, 5.48, WHITE, BORDER, 1)
-add_box(s4, 6.83, 1.32, 5.95, 0.08, BLUE)
-add_text(s4, 7.08, 1.55, 5.45, 0.36, "Free-SPEI Competition Is Not Eroding Our Core", size=15, bold=True, color=NAVY)
-add_bullets(s4, 7.08, 2.04, 5.45, 4.5, [
-    "Flat volume post-launch: Since Fintech A introduced free SPEI in April 2026, own-funds payment volume stayed completely stable across both SMBs and Mid-Market.",
-    "Exit survey distortion: Only 11% of surveyed accounts responded, heavily skewed toward SMBs whose promo had just expired — not our profitable mid-market base.",
-    "Why competitors cannot copy us yet: Free-SPEI fintechs lack both working-capital credit lines and SAT invoice workflows.",
-    "Strategic guardrail: We monitor competitor credit launches closely, but today's threat is internal friction, not external pricing."
-], size=13, space_after=12)
-
-
-# ================= SLIDE 5: CUSTOMER PAIN & OPERATIONAL ROOT CAUSE =================
-s5 = prs.slides.add_slide(BLANK)
-add_header(s5, "04 / CUSTOMER PAIN & ROOT CAUSE", "Reconciliation Friction Drives a 5.5x Churn Cliff in Mid-Market", 5,
-           "Voice of the customer combined with June's structured bulk-upload pilot results")
-
-# Voice of customer banner
-add_rect(s5, 0.55, 1.28, 5.95, 1.32, SOFT_BLUE, ACCENT, 1)
-add_text(s5, 0.78, 1.38, 5.5, 0.28, "CONTROLLER — 251+ MANUFACTURING (CHURNED)", size=9.5, bold=True, color=BLUE)
-add_text(s5, 0.78, 1.66, 5.5, 0.85, "\"The financing worked for us. But Clara's payments didn't link to invoices in our ERP and we had to capture them by hand. At our volume, it's impossible. It wasn't price.\"", size=11.5, italic=True, color=NAVY)
-
-add_rect(s5, 6.83, 1.28, 5.95, 1.32, AMBER_BG, BORDER, 1)
-add_text(s5, 7.06, 1.38, 5.5, 0.28, "AP LEAD — 251+ FOOD & BEVERAGE (AT RISK TODAY)", size=9.5, bold=True, color=AMBER_TXT)
-add_text(s5, 7.06, 1.66, 5.5, 0.85, "\"Month-end close got harder this quarter. We put more payments in each bulk file and end up linking invoices by hand. If this continues, we'll review with the director.\"", size=11.5, italic=True, color=NAVY)
-
-add_rect(s5, 0.55, 2.82, 12.23, 4.02, WHITE, BORDER, 1)
-add_text(s5, 0.80, 3.00, 11.7, 0.34, "How Operational Friction Turns Profitable Accounts Into Silent Churn", size=14.5, bold=True, color=NAVY)
-add_bullets(s5, 0.80, 3.44, 11.7, 3.2, [
-    "The breaking point: Once more than 15% of a company's payments fail automatic invoice matching, churn jumps from 11.7% to 64.7% (5.5x) — and reaches 100% above 30%.",
-    "Why it happens: Bulk payment uploads don't require an invoice UUID, our primary own-funds rail sends per-transfer detail a day late (after our matcher stops trying), and multi-invoice payments fail half the time.",
-    "Proof the fix works: In June's pilot with 32 customers (31 mid-market), structured bulk uploads slashed unmatched rates from 27.6% to 2.4% on our main own-funds rail and cut support contacts in half.",
-    "Urgency right now: 152 active accounts worth MXN 8.57M/year are already inside the danger zone and losing 5 to 8 percentage points of payment share quarter-over-quarter."
-], size=13, space_after=10)
-
-
-# ================= SLIDE 6: MARKET POSITIONING IN MEXICO =================
-s6 = prs.slides.add_slide(BLANK)
-add_header(s6, "05 / MARKET & ICP POSITIONING IN MEXICO", "Who Buys, Who Uses, and Why Clara Wins Over Banks & ERPs", 6,
-           "2025 Survey of 300 Mexican Finance Leads: Top buying criteria are Price (41%), Effortless Reconciliation (39%), and Paying Later (31%)")
-
-cards = [
-    ("SMBs (1–50 Employees)", BLUE, [
-        "Decision Maker: Business owner focused primarily on cash flow and paying later.",
-        "Daily Operator: Often an external accounting firm paying via bank portal (17% of market).",
-        "Economics: 29% of Q2 contribution; high price sensitivity when not using credit.",
-        "Strategy: Serve via self-serve & credit; do not subsidize own-funds transfers."
-    ]),
-    ("Mid-Market (51+ Employees)", NAVY, [
-        "Decision Maker: Finance Director or Controller (71% of BillPay's Q2 contribution).",
-        "Daily Operator: Accounts Payable analyst managing weekly batches and intense month-end close.",
-        "Adoption Trigger: Needs working capital without breaking ERP audit trails.",
-        "Strategy: Our core ICP — winning month-end close locks in financing retention."
-    ]),
-    ("Clara's Defensible Moat", GREEN_TXT, [
-        "Business Banks (52%): Cheap SPEI, but zero invoice matching and no instant invoice financing.",
-        "ERPs (21%) & Payables Software (MXN 3.9K/mo): Strong reconciliation, but cannot move money or finance.",
-        "Free-SPEI Fintechs: Cheap transfers + card, but no invoice inbox and no credit line.",
-        "Why Clara Wins: Only unified Credit + SPEI + SAT Reconciliation + Corporate Card — when matching works."
-    ]),
+pillars = [
+    ("STOP", RED_TXT, RED_BG, "Zero-Margin Subsidies",
+     "Kill the proposal to revive 0% financing promos. 57% of promo accounts were unprofitable and created the month-5 cliff."),
+    ("FIX", BLUE, SOFT_BLUE, "Mid-Market Close Friction",
+     "Invest 24 eng-wks in Automated Reconciliation (Option A S1+S2) to protect MXN 8.57M/yr of active accounts bleeding share."),
+    ("ACTIVATE", GREEN_TXT, GREEN_BG, "True Metrics & Accountants",
+     "Ship true 5-state retention + A/B rollout (Option F, 8 wks) and double down on our Accountant channel (half the churn: 17.2%)."),
+    ("DEFER", AMBER_TXT, AMBER_BG, "Collections Until 2027",
+     "Hold Collections (Option C) until redesigned — today it loses -MXN 433K net and risks cannibalizing our 1.5% spread by 5x."),
 ]
-for i, (hdr, acc, pts) in enumerate(cards):
-    cx = 0.55 + i * 4.18
-    add_rect(s6, cx, 1.32, 3.92, 5.48, WHITE, BORDER, 1)
-    add_box(s6, cx, 1.32, 3.92, 0.08, acc)
-    add_text(s6, cx + 0.22, 1.55, 3.48, 0.36, hdr, size=14.5, bold=True, color=NAVY)
-    add_bullets(s6, cx + 0.22, 2.04, 3.48, 4.5, pts, size=12.5, space_after=11)
+for i, (tag, col, bg, ttl, body) in enumerate(pillars):
+    px = 0.55 + i * 3.12
+    add_rect(s2, px, 1.32, 2.90, 3.65, WHITE, BORDER, 1)
+    add_box(s2, px, 1.32, 2.90, 0.10, col)
+    add_rect(s2, px + 0.18, 1.58, 1.15, 0.34, bg)
+    add_text(s2, px + 0.18, 1.60, 1.15, 0.30, tag, size=11, bold=True, color=col, align=PP_ALIGN.CENTER)
+    add_text(s2, px + 0.18, 2.08, 2.54, 0.45, ttl, size=15, bold=True, color=NAVY)
+    add_text(s2, px + 0.18, 2.60, 2.54, 2.15, body, size=12, color=TEXT_DARK)
+
+add_activation_bar(
+    s2, 5.30,
+    "The Strategic Reframe That Unlocks Everything",
+    "Clara has been pricing and measuring BillPay like a MXN 9 transfer rail, when 99.4% of gross margin is working-capital financing (MXN 31.2M/yr run-rate). Every Q3–Q4 decision protects and expands that financing engine — using only 32 of 72 engineer-weeks.",
+    bg=SOFT_BLUE, accent=NAVY
+)
 
 
-# ================= SLIDE 7: PORTFOLIO TRADE-OFFS & SAME-MEASURE COMPARISON =================
+# ================= SLIDE 3: IDENTITY MISMATCH (CHART 1) =================
+s3 = prs.slides.add_slide(BLANK)
+add_header(s3, "02 / THE BUSINESS REALITY", "99.4% of Profit Is Financing — And Half the Churn Alarm Is Noise", 3,
+           "Source: Clara Q2 2026 P&L (1,200 companies) & Annex 1 deterministic retention audit")
+
+add_rect(s3, 0.55, 1.22, 12.23, 4.55, WHITE, BORDER, 1)
+s3.shapes.add_picture(str(CHARTS / "chart1_margin_and_churn_truth.png"), Inches(0.72), Inches(1.30), width=Inches(11.88))
+
+add_activation_bar(
+    s3, 5.94,
+    "What This Activates in the Business Immediately",
+    "1) Finance & Product retire the 30-day 'inactivity' KPI and adopt the 5-state retention view (Option F).  2) CS stops calling seasonal/not-due customers and targets the 30 disconnected SAT accounts for 1-click reconnection.",
+    bg=SOFT_BLUE, accent=BLUE
+)
+
+
+# ================= SLIDE 4: KILLING THE SUBSIDY TRAP (CHART 2) =================
+s4 = prs.slides.add_slide(BLANK)
+add_header(s4, "03 / ENDING THE DISCOUNT DEBATE", "The Month-5 Cliff Was Self-Inflicted — Rivals Didn't Move Our Core", 4,
+           "Source: Cohort retention curves (153 cohort-periods) & post-April 2026 own-funds volume tracking")
+
+add_rect(s4, 0.55, 1.22, 12.23, 4.55, WHITE, BORDER, 1)
+s4.shapes.add_picture(str(CHARTS / "chart2_promo_cliff_vs_organic.png"), Inches(0.85), Inches(1.30), width=Inches(11.6))
+
+add_activation_bar(
+    s4, 5.94,
+    "What This Activates for Sales & Pricing",
+    "Sales stops discounting financing for SMBs (57% negative LTV; MXN 3.99M burned) and pivots pitch to mid-market credit + effortless close. Own-funds volume stayed flat post-April (Mar 1,107 → Jun 1,047) — free-SPEI rivals are NOT eroding our core.",
+    bg=AMBER_BG, accent=AMBER_TXT
+)
+
+
+# ================= SLIDE 5: TWO BUSINESS LEVERS (CHART 3) =================
+s5 = prs.slides.add_slide(BLANK)
+add_header(s5, "04 / WHERE WE ACTIVATE GROWTH & RETENTION", "Two Proven Levers: Fix the 5.5x Reconciliation Cliff & Scale Accountants", 5,
+           "Source: Organic mature churn analysis, June structured bulk-upload pilot (32 cos), & channel retention economics")
+
+add_rect(s5, 0.55, 1.22, 12.23, 4.55, WHITE, BORDER, 1)
+s5.shapes.add_picture(str(CHARTS / "chart3_recon_cliff_and_channel.png"), Inches(0.72), Inches(1.32), width=Inches(11.88))
+
+add_activation_bar(
+    s5, 5.94,
+    "What This Activates for Product, CS & GTM",
+    "1) Product ships UUID bulk validation + next-day retry (June pilot cut unmatched 27.6% → 2.4% & halved support).  2) GTM scales the Accountant channel (17.2% churn, MXN 2.08M/Q) so accountants champion Clara.",
+    bg=GREEN_BG, accent=GREEN_TXT
+)
+
+
+# ================= SLIDE 6: STRATEGIC MOAT IN MEXICO (CHART 4 + SEGMENT PLAYBOOK) =================
+s6 = prs.slides.add_slide(BLANK)
+add_header(s6, "05 / MEXICO MARKET STRATEGY & MOAT", "Clara Owns the Only Uncontested White Space in Mexico", 6,
+           "2025 MX Finance Lead Survey (n=300): Price (41%), Effortless Reconciliation (39%), Paying Later (31%)")
+
+add_rect(s6, 0.55, 1.24, 6.95, 5.65, WHITE, BORDER, 1)
+s6.shapes.add_picture(str(CHARTS / "chart4_competitive_2x2.png"), Inches(0.68), Inches(1.36), width=Inches(6.68))
+
+add_rect(s6, 7.72, 1.24, 5.06, 5.65, WHITE, BORDER, 1)
+add_box(s6, 7.72, 1.24, 5.06, 0.08, NAVY)
+add_text(s6, 7.95, 1.48, 4.6, 0.34, "Segment Playbook: How We Play to Win", size=15, bold=True, color=NAVY)
+add_bullets(s6, 7.95, 1.94, 4.6, 4.75, [
+    "Mid-Market Core (51+ | 71% of profit): Controller buys credit; AP Analyst runs weekly close. Win by eliminating manual invoice matching — locks in financing stickiness.",
+    "Accountant Channel (17.2% churn | MXN 2.08M/Q): Accountants influence 17%+ of MX supplier payments (E01, E05). Give them clean UUID-linked exports so they become our growth engine.",
+    "SMBs (1–50 | 29% of profit): Owner wants liquidity, not transfer discounts. Keep 100% self-serve; zero promo subsidies on own-funds transfers.",
+    "Why Competitors Can't Copy Us: Banks & Fintech A lack credit + SAT inbox; ERPs & Software B (MXN 3.9K/mo) cannot move money or finance."
+], size=12.2, space_after=11)
+
+
+# ================= SLIDE 7: CAPITAL ALLOCATION & SAME-MEASURE COMPARISON =================
 s7 = prs.slides.add_slide(BLANK)
-add_header(s7, "06 / TWO-QUARTER PORTFOLIO & FINANCIAL DISCIPLINE", "Same-Measure Comparison: Retention Beats Collections by MXN 1.46M", 7,
+add_header(s7, "06 / CAPITAL ALLOCATION & PORTFOLIO TRADE-OFFS", "Retention Beats Collections by MXN 1.46M — Without Credit Cannibalization", 7,
            "[MODEL / ASSUMPTION] Same Financial Measure: 12-Month Risk-Adjusted Incremental Contribution Net of Full Imputed Cost (Eng-wks x MXN 28K + Ext Budget)")
 
 rows_data = [
-    ["Investment Option", "Eng-Wks (72)", "Imputed Cost", "12m Risk-Adj Net*", "Payback", "Strategic Rationale", "Decision"],
-    ["A. Automated Reconciliation (S1+S2)", "24", "MXN 852K", "+MXN 1.03M (A+F)", "~6.3 mo", "Protects MXN 8.57M/yr active mid-market; proven pilot", "DO (Q3–Q4)"],
-    ["F. True Retention & Experiment", "8", "MXN 264K", "Enabler", "—", "Eliminates 47% false churn; gates rollout with A/B proof", "DO (Q3)"],
-    ["C. Closed-Loop Collections Pilot", "16", "MXN 598K", "-MXN 433K", ">21 mo", "Untested 0.3% fee, 6–10w Lending gate, 5x cannib. risk", "DEFER"],
-    ["B. Desktop ERP Integration", "32", "MXN 1,156K", "Narrow ROI", "—", "Covers only 42% of high-vol accounts; 8–12w vendor cert", "LEAVE OUT"],
+    ["Strategic Option", "Eng (72)", "Imputed Cost", "12m Risk-Adj Net*", "Payback", "Captain's Rationale", "Decision"],
+    ["A. Automated Reconciliation (S1+S2)", "24", "MXN 852K", "+MXN 1.03M (A+F)", "~6.3 mo", "Protects MXN 8.57M/yr active mid-market; pilot proven", "DO (Q3–Q4)"],
+    ["F. True Retention & Experiment", "8", "MXN 264K", "Enabler", "—", "Fixes 47% false churn; gates scale with A/B proof", "DO (Q3)"],
+    ["C. Closed-Loop Collections Pilot", "16", "MXN 598K", "-MXN 433K", ">21 mo", "Untested 0.3% fee, 6–10w Lending gate, 5x cannib. risk", "DEFER 2027"],
+    ["B. Desktop ERP Integration", "32", "MXN 1,156K", "Narrow ROI", "—", "Only 42% of high-vol accounts; 8–12w vendor cert", "LEAVE OUT"],
     ["D. Price Promo & Win-Back", "8", "MXN 464K", "Negative ROI", "—", "Repeats unprofitable 0% promo (57% negative LTV)", "LEAVE OUT"],
-    ["E. Migrate Own-Funds Provider", "14", "MXN 512K", "Redundant", "—", "Solved by Option A; adds +MXN 0.50/tx + contract re-sign", "LEAVE OUT"],
+    ["E. Migrate Own-Funds Provider", "14", "MXN 512K", "Redundant", "—", "Solved by Option A; +MXN 5.1K/yr + contract re-sign", "LEAVE OUT"],
 ]
-tbl_shape = s7.shapes.add_table(len(rows_data), 7, Inches(0.55), Inches(1.30), Inches(12.23), Inches(3.45))
+tbl_shape = s7.shapes.add_table(len(rows_data), 7, Inches(0.55), Inches(1.26), Inches(12.23), Inches(3.45))
 tbl = tbl_shape.table
-col_w = [2.75, 1.10, 1.25, 1.65, 1.00, 3.33, 1.15]
+col_w = [2.75, 0.90, 1.25, 1.65, 1.00, 3.53, 1.15]
 for idx, w in enumerate(col_w):
     tbl.columns[idx].width = Inches(w)
 
@@ -331,88 +300,87 @@ for r_i, r_vals in enumerate(rows_data):
         else:
             run.font.color.rgb = TEXT_DARK
 
-add_rect(s7, 0.55, 4.95, 12.23, 1.92, WHITE, BORDER, 1)
-add_box(s7, 0.55, 4.95, 12.23, 0.06, RED_TXT)
-add_text(s7, 0.80, 5.10, 11.7, 0.30, "Why Collections (Option C) Is a Strategic Trap Right Now — Even Before Lending Delays", size=13, bold=True, color=NAVY)
-add_bullets(s7, 0.80, 5.44, 11.7, 1.35, [
-    "5x Margin Cannibalization Risk: Using incoming customer collections to pay suppliers BEFORE touching the credit line replaces our 1.5% net financing spread with an untested 0.3% collection fee.",
-    "Small Near-Term Scale: At Q2 exit, 25 pilot companies generate at most MXN 27K/month in collection fees (MXN 330K/yr max run-rate), vs. MXN 2.14M/yr conservatively protected by retaining just 25% of at-risk mid-market accounts."
-], size=12, space_after=6)
+add_activation_bar(
+    s7, 4.96,
+    "The Strategic Insight on Collections (Option C) — Why We Redesign Before Building",
+    "Paying suppliers from incoming collections BEFORE credit swaps our 1.5% spread for an untested 0.3% fee (5x cannibalization). Preserving 40 eng-wks lets us redesign Collections in 2027 as a credit auto-repayment loop.",
+    bg=RED_BG, accent=RED_TXT
+)
+add_text(s7, 0.60, 6.12, 12.1, 0.72,
+         "Explicit Data Blind Spots Managed via Rollout: (1) True wallet share during 30 SAT sync gaps & unattributed receipts; (2) Manual matching hours for the 29% without analytics consent; (3) Willingness to pay future collection fees; (4) Future competitor credit launches.",
+         size=10.5, italic=True, color=MUTED)
 
 
-# ================= SLIDE 8: PRODUCT VISION & CUSTOMER EXPERIENCE =================
+# ================= SLIDE 8: VISUAL STRATEGIC ROADMAP (Q3 -> Q4 -> 2027) =================
 s8 = prs.slides.add_slide(BLANK)
-add_header(s8, "07 / PRODUCT SOLUTION & CUSTOMER JOURNEY", "Zero-Friction Month-End Close: End-to-End Automated Reconciliation", 8,
-           "Backed by full Senior PM PRD, Happy Path flow, 12 Edge Cases, and a live working offline prototype")
+add_header(s8, "07 / STRATEGIC ROADMAP & PRODUCT DIRECTION", "From Broken Close to Unbreakable Treasury Loop (Q3 2026 → 2027)", 8,
+           "32 of 72 engineer-weeks committed (<=36/Q cap)  •  40 engineer-weeks preserved as strategic option value")
 
-steps = [
-    ("01  PRE-FLIGHT CHECK", BLUE, "Validate Before Money Moves", [
-        "Guides AP analysts to link CFDI invoices before SPEI dispatch.",
-        "Blocks double-payments, batch duplicates & overpayments upfront.",
-        "Suggests exact unpaid invoice matches with 1-click confirmation."
+phases = [
+    ("PHASE 1  •  Q3 WKS 1–6", BLUE, "Stop the Bleeding", "16 Eng-Wks (Opt F + Opt A S1)", [
+        "Launch true 5-state retention dashboard (kill 30-day noise).",
+        "Ship Pre-Flight Bulk Validator: enforce UUIDs, block double-payments & overpayments before SPEI.",
+        "Deploy automated Next-Day Retry (proven to cut unmatched from 9.3% → 0.15%)."
     ]),
-    ("02  SMART EXECUTION", NAVY, "Multi-Invoice & Partial Ready", [
-        "Supports 1 bulk payment covering multiple supplier invoices.",
-        "Handles partial installment payments (PPD) cleanly.",
-        "Flags SAT/ERP sync gaps proactively so invoices aren't missed."
+    ("PHASE 2  •  Q3 WKS 7–12", NAVY, "Prove Lift via A/B Gate", "4 Eng-Wks (Controlled Rollout)", [
+        "Migrate 50% of the 152 at-risk mid-market accounts vs. control.",
+        "Gate criteria: unmatched <4%, support -50%, directional lift in payment share.",
+        "CS triggers 1-click SAT reconnection for 30 disconnected accounts."
     ]),
-    ("03  NEXT-DAY RETRY", BLUE, "Automatic Post-Settlement Link", [
-        "Re-runs deterministic matching automatically when bank detail arrives next day.",
-        "Never guesses on ambiguous ties — protects accounting integrity.",
-        "Proven in simulation to cut unmatched rates from 9.3% to 0.15%."
+    ("PHASE 3  •  Q4 WKS 1–12", GREEN_TXT, "Scale & Win Back", "12 Eng-Wks (Opt A Stage 2)", [
+        "Ship multi-invoice bundle & partial (PPD) matching.",
+        "Migrate 100% of mid-market bulk payers & launch Accountant UUID export kit.",
+        "Targeted CS win-back on 81 lapsed mid-market accounts (MXN 3.86M/yr pool — zero discounts)."
     ]),
-    ("04  PROACTIVE CS", GREEN_TXT, "Close the Loop Before Churn", [
-        "Surfaces the 152 high-value accounts crossing the 15% friction cliff.",
-        "Arms Customer Success to migrate accounts before month-end close.",
-        "Tracks true retention lift via controlled rollout (Option F)."
+    ("HORIZON 2  •  2027", AMBER_TXT, "Expand the Moat", "40 Eng-Wks Buffer Unlocked", [
+        "Redesign Collections (Option C) as credit auto-repayment & working-capital expansion (zero cannibalization).",
+        "Scale Accountant GTM channel (17.2% churn) as primary acquisition engine.",
+        "Evaluate selective ERP integrations only if mid-market share stalls."
     ]),
 ]
-for i, (tag, acc, ttl, pts) in enumerate(steps):
-    sx = 0.55 + i * 3.12
-    add_rect(s8, sx, 1.40, 2.90, 4.35, WHITE, BORDER, 1)
-    add_box(s8, sx, 1.40, 2.90, 0.08, acc)
-    add_text(s8, sx + 0.16, 1.60, 2.58, 0.28, tag, size=9.5, bold=True, color=acc)
-    add_text(s8, sx + 0.16, 1.88, 2.58, 0.45, ttl, size=13.5, bold=True, color=NAVY)
-    add_bullets(s8, sx + 0.16, 2.42, 2.58, 3.15, pts, size=11.5, space_after=9)
-
-add_rect(s8, 0.55, 5.95, 12.23, 0.90, SOFT_BLUE, ACCENT, 1)
-add_text(s8, 0.80, 6.08, 11.7, 0.65,
-         "What the Data Cannot Tell Us (Managed via Rollout): True payment share during SAT sync gaps, manual matching hours for the 29% of customers without analytics consent, and willingness to pay future fees — all explicitly instrumented in Q3.",
-         size=11.5, bold=False, color=NAVY)
+for i, (ph, col, ttl, cap, pts) in enumerate(phases):
+    px = 0.55 + i * 3.12
+    add_rect(s8, px, 1.32, 2.90, 5.48, WHITE, BORDER, 1)
+    add_box(s8, px, 1.32, 2.90, 0.10, col)
+    add_text(s8, px + 0.16, 1.52, 2.58, 0.26, ph, size=9.2, bold=True, color=col)
+    add_text(s8, px + 0.16, 1.78, 2.58, 0.36, ttl, size=14.5, bold=True, color=NAVY)
+    add_rect(s8, px + 0.16, 2.18, 2.58, 0.32, SOFT_BLUE)
+    add_text(s8, px + 0.22, 2.22, 2.46, 0.24, cap, size=9.2, bold=True, color=NAVY)
+    add_bullets(s8, px + 0.16, 2.66, 2.58, 3.95, pts, size=11.3, space_after=9)
 
 
-# ================= SLIDE 9: EXECUTION ROADMAP, GOVERNANCE & KILL TRIGGERS =================
+# ================= SLIDE 9: CAPTAIN'S ACCOUNTABILITY & MONDAY ACTIVATIONS =================
 s9 = prs.slides.add_slide(BLANK)
-add_header(s9, "08 / EXECUTION ROADMAP & LEADERSHIP GOVERNANCE", "Phased Q3–Q4 Rollout, Hard Pivot Triggers & Operational Rigor", 9,
-           "32 / 72 engineer-weeks allocated (40 wks buffer preserved) | Disciplined experimentation & payments risk governance")
+add_header(s9, "08 / ACCOUNTABILITY & MONDAY-MORNING ACTIVATION", "What Every Team Activates Monday — And What Makes Me Pivot", 9,
+           "Backed by working offline prototype (10/10 tests), full Senior PM PRD, & 5-step SPEI incident governance")
 
-add_rect(s9, 0.55, 1.32, 5.95, 5.48, WHITE, BORDER, 1)
-add_box(s9, 0.55, 1.32, 5.95, 0.08, BLUE)
-add_text(s9, 0.80, 1.55, 5.45, 0.34, "Q3–Q4 Execution Plan (Within 36 Eng-Wk/Q Cap)", size=14.5, bold=True, color=NAVY)
-add_bullets(s9, 0.80, 2.02, 5.45, 4.5, [
-    "Q3 Weeks 1–6 (Option F + Option A Stage 1): Ship true 5-state retention dashboard, launch mandatory-UUID bulk validation, and deploy automated next-day retry.",
-    "Q3 Weeks 7–12 (Controlled Experiment): Roll out to 50% of at-risk mid-market accounts vs. control; measure unmatched rate (<4% target), support volume (-50%), and payment share.",
-    "Q4 Weeks 1–12 (Option A Stage 2 + Scale): Ship multi-invoice & partial payment matching, migrate 100% of mid-market bulk payers, and run targeted CS win-back on 81 lapsed accounts (no discounts).",
-    "Strategic Capacity Buffer: 40 engineer-weeks preserved for validated follow-ons (e.g., redesigning Collections without credit cannibalization)."
-], size=12.5, space_after=10)
+add_rect(s9, 0.55, 1.30, 6.20, 5.50, WHITE, BORDER, 1)
+add_box(s9, 0.55, 1.30, 6.20, 0.08, BLUE)
+add_text(s9, 0.80, 1.52, 5.7, 0.34, "Monday-Morning Business Activations", size=15, bold=True, color=NAVY)
+add_bullets(s9, 0.80, 1.98, 5.7, 4.6, [
+    "Product & Engineering: Kick off Option F dashboard + Option A Stage 1 (Pre-Flight UUID Validator + Next-Day Retry); lock deterministic ledger guardrails.",
+    "Customer Success: Pull our prioritized list of 152 at-risk mid-market accounts (MXN 8.57M/yr) and migrate top 30 before July month-end close; reconnect 30 broken SAT syncs.",
+    "Sales & Partnerships: Freeze promo revival; shift mid-market narrative to credit + effortless close; build referral motion with accounting firms (17.2% churn).",
+    "Finance & Lending: Align on 1.5% financing spread as North Star margin; begin 2027 credit-policy design for non-cannibalizing Collections."
+], size=12.4, space_after=11)
 
-add_rect(s9, 6.83, 1.32, 5.95, 2.75, AMBER_BG, BORDER, 1)
-add_box(s9, 6.83, 1.32, 5.95, 0.08, AMBER_TXT)
-add_text(s9, 7.08, 1.52, 5.45, 0.32, "What Would Make Me Change Course (Kill Triggers)", size=14, bold=True, color=NAVY)
-add_bullets(s9, 7.08, 1.92, 5.45, 2.0, [
-    "Adoption / Efficacy: Stage 1 fails to drop mid-market unmatched rate below 8% within 6 weeks of launch.",
-    "Retention Proof: Controlled experiment shows zero directional lift in payment share or retention after 1 quarter despite <5% unmatched.",
-    "Market Shift: Fintech A or a major bank launches integrated invoice financing at <=1.5%."
-], size=11.8, space_after=7)
+add_rect(s9, 7.00, 1.30, 5.78, 2.78, AMBER_BG, BORDER, 1)
+add_box(s9, 7.00, 1.30, 5.78, 0.08, AMBER_TXT)
+add_text(s9, 7.24, 1.50, 5.3, 0.32, "Hard Pivot / Kill Triggers (Accountability)", size=14, bold=True, color=NAVY)
+add_bullets(s9, 7.24, 1.90, 5.3, 2.05, [
+    "Efficacy Gate (Wk 6): Mid-market unmatched rate fails to drop below 8% → pause Stage 2 & audit upload UX.",
+    "Retention Gate (End Q3): A/B test shows zero directional lift in payment share or retention despite <5% unmatched → reallocate Q4 capacity.",
+    "Market Shift: Competitor launches invoice financing <=1.5% → trigger pricing defense."
+], size=11.6, space_after=7)
 
-add_rect(s9, 6.83, 4.25, 5.95, 2.55, WHITE, BORDER, 1)
-add_box(s9, 6.83, 4.25, 5.95, 0.08, NAVY)
-add_text(s9, 7.08, 4.45, 5.45, 0.32, "Product Governance: Human Judgment Over Raw AI", size=14, bold=True, color=NAVY)
-add_bullets(s9, 7.08, 4.84, 5.45, 1.85, [
-    "Data-Driven Calibration: Rejected a blind 30% risk threshold after proving the real churn cliff begins at 15%.",
-    "Zero-Trust Financial Guardrails: Deterministic accounting links only — no probabilistic guessing on customer money.",
-    "Payments Incident Readiness: Strict idempotency, Banxico CEP verification, and proactive client communication."
-], size=11.8, space_after=7)
+add_rect(s9, 7.00, 4.26, 5.78, 2.54, WHITE, BORDER, 1)
+add_box(s9, 7.00, 4.26, 5.78, 0.08, NAVY)
+add_text(s9, 7.24, 4.46, 5.3, 0.32, "Operating Discipline & Risk Governance", size=14, bold=True, color=NAVY)
+add_bullets(s9, 7.24, 4.86, 5.3, 1.80, [
+    "Zero-Guessing Accounting: Ambiguous invoice ties always route to human confirmation — zero false ledger posts.",
+    "Human Judgment Over Raw AI: Audited & discarded blind AI thresholds (30% → 15%) and caught Collections cannibalization.",
+    "SPEI Incident Playbook: Circuit-break, Banxico CEP audit, strict idempotency, proactive client comms."
+], size=11.6, space_after=7)
 
 prs.save(str(OUT_PPTX))
-print(f"Saved Senior PM Strategy Deck to {OUT_PPTX}")
+print(f"Saved Captain-Led Visual Strategy Deck to {OUT_PPTX}")

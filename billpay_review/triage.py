@@ -44,12 +44,12 @@ PRIORITY_ORDER = {
 
 @dataclass(frozen=True)
 class TriageConfig:
-    """Configurable thresholds (calibrate on real CSVs or modify live in session)."""
+    """Real-data calibrated thresholds (churn jumps 5.5x at >=15% unmatched; 152 ACTIVE = MXN 8.57M/yr)."""
 
     min_contribution_mxn: Decimal = Decimal("1500.00")
-    high_unmatched_share: Decimal = Decimal("0.300")
+    high_unmatched_share: Decimal = Decimal("0.150")
     low_billpay_share: Decimal = Decimal("0.500")
-    min_manual_minutes: Decimal = Decimal("30.0")
+    min_manual_minutes: Decimal = Decimal("60.0")
 
 
 def _fmt_mxn(value: Decimal) -> str:

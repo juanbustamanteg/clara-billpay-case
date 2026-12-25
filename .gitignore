@@ -5,8 +5,12 @@ __pycache__/
 .DS_Store
 .venv/
 venv/
+data/
 company_review.csv
 action_queue.csv
+preflight_validation.csv
+reconciliation_recovery.csv
 billpay_report.html
+billpay_workbench.html
 mock_data/
 mock_outputs/

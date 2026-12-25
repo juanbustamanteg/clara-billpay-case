@@ -195,13 +195,13 @@ if LOGO_WHITE.is_file():
 add_text(s5, 0.65, 0.34, 9.5, 0.26, "04 · THE PROBLEM  ·  VOICE OF THE CUSTOMER", size=9.5, bold=True, color=RGBColor(0xAA, 0xC2, 0xFE))
 
 add_text(
-    s5, 1.15, 1.95, 11.0, 2.50,
+    s5, 1.15, 1.35, 11.0, 2.30,
     "“The financing worked for us. But Clara’s payments didn’t link to invoices in our ERP and we had to capture them by hand. At our volume, it’s impossible. It wasn’t price.”",
-    size=27, bold=False, color=WHITE, align=PP_ALIGN.LEFT
+    size=26, bold=False, color=WHITE, align=PP_ALIGN.LEFT
 )
-add_line(s5, 1.15, 4.78, 1.8, 0.025, BLUE)
-add_text(s5, 1.15, 5.05, 10.5, 0.36, "Controller  ·  251+ Manufacturing Company (Churned)", size=14, bold=True, color=WHITE)
-add_text(s5, 1.15, 5.45, 10.5, 0.42, "Echoed today by an active 251+ Food & Beverage AP Lead spending 91 minutes per month-end close manually linking bulk files.", size=12, color=RGBColor(0xAA, 0xC2, 0xFE))
+add_line(s5, 1.15, 3.88, 1.8, 0.025, BLUE)
+add_text(s5, 1.15, 4.10, 10.5, 0.34, "Controller  ·  251+ Manufacturing Company (Churned)", size=13.5, bold=True, color=WHITE)
+s5.shapes.add_picture(str(CHARTS / "chart7_e06_escalation.png"), Inches(1.15), Inches(4.78), width=Inches(11.0))
 add_text(s5, 11.9, 7.04, 0.78, 0.26, f"05 / {TOTAL_SLIDES:02d}", size=8.8, bold=True, color=RGBColor(0xAA, 0xC2, 0xFE), align=PP_ALIGN.RIGHT)
 set_notes(s5, "SPEAKER NOTES (35s): Our exact high-margin ICP loved the credit line and left because month-end close broke. Right now, CMP-10088 is following the exact same path — manual matching escalated from 34 to 91 minutes and June financing dropped to zero.")
 
@@ -263,7 +263,7 @@ rows8 = [
     ["D. Price Promo & Win-Back", "8", "MXN 464K", "Negative LTV repeat", "—", "LEAVE OUT"],
     ["E. Migrate Own-Funds Provider", "14", "MXN 512K", "Redundant + re-sign risk", "—", "LEAVE OUT"],
 ]
-t8 = s8.shapes.add_table(len(rows8), 6, Inches(0.65), Inches(1.45), Inches(12.03), Inches(3.25)).table
+t8 = s8.shapes.add_table(len(rows8), 6, Inches(0.65), Inches(1.36), Inches(12.03), Inches(2.90)).table
 for idx, w in enumerate([3.75, 1.05, 1.50, 2.83, 1.25, 1.65]):
     t8.columns[idx].width = Inches(w)
 
@@ -292,51 +292,20 @@ for r_i, r_vals in enumerate(rows8):
         else:
             run.font.color.rgb = INK
 
-# Clean editorial two-column bottom note (hairline only, zero pastel boxes)
-add_line(s8, 0.65, 5.10, 5.75, 0.020, BLUE)
-add_text(s8, 0.65, 5.24, 5.75, 0.28, "SENSITIVITY CHECK · OPTION A + F (MXN 1.116M COST)", size=9.5, bold=True, color=BLUE)
-add_text(s8, 0.65, 5.56, 5.75, 1.15,
-         "Conservative (15% save, 0% win-back): +MXN 0.17M net · ~10.4 mo payback.\nBase (25% save, 0% win-back): +MXN 1.03M net · ~6.3 mo payback.",
-         size=11.5, color=INK)
-
-add_line(s8, 6.93, 5.10, 5.75, 0.020, CRIMSON)
-add_text(s8, 6.93, 5.24, 5.75, 0.28, "WHY COLLECTIONS (OPTION C) WAITS UNTIL 2027", size=9.5, bold=True, color=CRIMSON)
-add_text(s8, 6.93, 5.56, 5.75, 1.15,
-         "5x spread cannibalization: paying suppliers from collections before credit swaps 1.5% spread for an untested 0.3% fee, while waiting 6–10 wks on Lending.",
-         size=11.5, color=INK)
+# Visual ROI Sensitivity & Capacity Bar Chart
+s8.shapes.add_picture(str(CHARTS / "chart5_roi_and_capacity.png"), Inches(0.65), Inches(4.42), width=Inches(12.03))
 set_notes(s8, "SPEAKER NOTES (60s): Even at a conservative 15% retention save with zero win-back credit, Option A+F is net positive (+MXN 170K). Collections loses MXN 433K and risks 5x credit cannibalization.")
 
 
-# ================= SLIDE 9: MINIMALIST HORIZONTAL TIMELINE =================
+# ================= SLIDE 9: VISUAL GANTT / SWIMLANE ROADMAP =================
 s9 = prs.slides.add_slide(BLANK)
 add_header(s9, "08 · Execution Roadmap", "32 Eng-Weeks Fix Retention in Q3–Q4; 40 Weeks Stay Free for 2027", 9,
-           "Capacity: 20 eng-wks Q3 + 12 eng-wks Q4 (under 36/Q cap)  ·  40 eng-wks strategic buffer preserved")
+           "Capacity: 20 eng-wks Q3 + 12 eng-wks Q4 (under 36/Q cap)  ·  Red diamond = Q3 Week 12 A/B Go/No-Go Gate")
 
-add_line(s9, 0.65, 2.15, 12.03, 0.015, RULE)
-nodes = [
-    ("Q3 · WKS 1–6", "Foundation", "16 wks · Opt F + A S1", BLUE,
-     "Ship 5-state dashboard, Pre-Flight UUID Validator & Next-Day Retry (cuts unmatched 9.3% → 0.15%)."),
-    ("Q3 · WKS 7–12", "A/B Proof", "4 wks · Controlled Gate", INK,
-     "Roll out to 50% of 152 at-risk accounts vs. control; reconnect 30 disconnected SAT syncs."),
-    ("Q4 · WKS 1–12", "Scale & Win-Back", "12 wks · Opt A Stage 2", BLUE,
-     "Ship multi-invoice & partial matching, Accountant export kit, and zero-discount win-back on 81 lapsed accounts."),
-    ("2027 HORIZON", "Expand Moat", "40 wks Buffer", SLATE,
-     "Redesign Collections as credit auto-repayment loop (zero cannibalization) + scale Accountant GTM."),
-]
-for i, (when, ttl, cap, col, desc) in enumerate(nodes):
-    nx = 0.65 + i * 3.08
-    dot = s9.shapes.add_shape(MSO_SHAPE.OVAL, Inches(nx), Inches(2.04), Inches(0.22), Inches(0.22))
-    dot.fill.solid()
-    dot.fill.fore_color.rgb = col
-    dot.line.fill.background()
-    add_text(s9, nx, 1.65, 2.75, 0.26, when, size=9.5, bold=True, color=col)
-    add_text(s9, nx, 2.48, 2.75, 0.36, ttl, size=16, bold=True, color=INK)
-    add_text(s9, nx, 2.86, 2.75, 0.26, cap, size=10, bold=True, color=col)
-    add_text(s9, nx, 3.24, 2.75, 1.95, desc, size=11.5, color=SLATE)
+s9.shapes.add_picture(str(CHARTS / "chart6_gantt_roadmap.png"), Inches(0.65), Inches(1.42), width=Inches(12.03))
 
-add_line(s9, 0.65, 5.55, 12.03, 0.015, INK)
-add_text(s9, 0.65, 5.72, 12.03, 0.24, "EXPLICITLY NOT DOING IN Q3–Q4 (PROTECTING FOCUS)", size=9.5, bold=True, color=SLATE)
-add_text(s9, 0.65, 6.00, 12.03, 0.55,
+add_text(s9, 0.65, 5.58, 12.03, 0.24, "EXPLICITLY NOT DOING IN Q3–Q4 (PROTECTING FOCUS)", size=9.5, bold=True, color=SLATE)
+add_text(s9, 0.65, 5.86, 12.03, 0.55,
          "No 0% financing promos   ·   No Desktop ERP connector (8–12w vendor lock)   ·   No Provider A→B migration   ·   No Collections pilot until credit-safe.",
          size=12.5, bold=True, color=INK)
 set_notes(s9, "SPEAKER NOTES (45s): 20 eng-weeks in Q3, 12 in Q4, 40 preserved as option value. Explicit Not-Doing list protects the squad from scope creep.")

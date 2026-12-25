@@ -322,7 +322,7 @@ set_notes(s7, (
 
 # ================= SLIDE 8: RESOLUTION — SAME-MEASURE CAPITAL ALLOCATION & SENSITIVITY =================
 s8 = prs.slides.add_slide(BLANK)
-add_header(s8, "07 / THE BET  •  SAME-MEASURE CAPITAL ALLOCATION", "Reconciliation Delivers Positive ROI Even Under Conservative Assumptions", 8,
+add_header(s8, "07 / THE BET  •  SAME-MEASURE CAPITAL ALLOCATION", "Reconciliation Delivers Positive ROI Even in the Conservative Case", 8,
            "[MODEL / ASSUMPTION] Same Measure: 12-Month Risk-Adjusted Net Contribution (Eng-wks x MXN 28K + Ext Budget)")
 
 rows_data = [

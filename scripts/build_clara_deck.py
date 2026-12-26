@@ -251,7 +251,7 @@ set_notes(s7, "SPEAKER NOTES (45s): Banks and Fintech A sit bottom-left; ERPs an
 
 # ================= SLIDE 8: PRODUCT EXPERIENCE (BEFORE VS AFTER UX) =================
 s8_ux = prs.slides.add_slide(BLANK)
-add_header(s8_ux, "07 · The Product Solution", "How Option A Transforms Month-End Close From 91 Minutes to Automated", 8,
+add_header(s8_ux, "07 · The Product Solution", "Option A Turns 91-Minute Manual Close Into Automated Matching", 8,
            "Backed by full Senior PM PRD (docs/PRD-bulk-v2-reconciliation-engine.md) & offline working prototype (10/10 tests)")
 
 s8_ux.shapes.add_picture(str(CHARTS / "chart8_product_before_after.png"), Inches(0.65), Inches(1.42), width=Inches(12.03))

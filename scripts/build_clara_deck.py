@@ -38,7 +38,7 @@ prs = Presentation()
 prs.slide_width = Inches(13.333)
 prs.slide_height = Inches(7.5)
 BLANK = prs.slide_layouts[6]
-TOTAL_SLIDES = 10
+TOTAL_SLIDES = 11
 
 
 def set_bg(slide, color):
@@ -249,9 +249,27 @@ s7.shapes.add_picture(str(CHARTS / "chart4_competitive_2x2.png"), Inches(5.75), 
 set_notes(s7, "SPEAKER NOTES (45s): Banks and Fintech A sit bottom-left; ERPs and Software B sit bottom-right. Only Clara owns the top-right white space — once bulk reconciliation works.")
 
 
-# ================= SLIDE 8: SAME-MEASURE CAPITAL ALLOCATION (ECONOMIST TABLE) =================
+# ================= SLIDE 8: PRODUCT EXPERIENCE (BEFORE VS AFTER UX) =================
+s8_ux = prs.slides.add_slide(BLANK)
+add_header(s8_ux, "07 · The Product Solution", "How Option A Transforms Month-End Close From 91 Minutes to Automated", 8,
+           "Backed by full Senior PM PRD (docs/PRD-bulk-v2-reconciliation-engine.md) & offline working prototype (10/10 tests)")
+
+s8_ux.shapes.add_picture(str(CHARTS / "chart8_product_before_after.png"), Inches(0.65), Inches(1.42), width=Inches(12.03))
+add_line(s8_ux, 0.65, 6.10, 12.03, 0.012, RULE)
+add_text(s8_ux, 0.65, 6.24, 12.03, 0.50,
+         "Deterministic by design: pre-flight blocks double payments before SPEI dispatch, and 3-pass next-day retry recovers 812/825 Q2 payments with zero ambiguous auto-links.",
+         size=12.5, bold=True, color=INK)
+set_notes(s8_ux, (
+    "SPEAKER NOTES (50s): This bridges strategy directly into product experience. Today (top), bulk uploads leave UUID optional, "
+    "Provider A sends per-transfer detail next day, and our single-pass matcher gives up — forcing 91 minutes of manual close. "
+    "After Option A (bottom), our Pre-Flight Validator blocks double-payments and offers 1-click candidate UUIDs before money moves, "
+    "and our deterministic Next-Day Retry recovers 812 of 825 unmatched Q2 payments — cutting unmatched from 9.27% to 0.15% with zero guessing."
+))
+
+
+# ================= SLIDE 9: SAME-MEASURE CAPITAL ALLOCATION (ECONOMIST TABLE) =================
 s8 = prs.slides.add_slide(BLANK)
-add_header(s8, "07 · The Bet", "Reconciliation Delivers Positive ROI Even in the Conservative Case", 8,
+add_header(s8, "08 · The Bet", "Reconciliation Delivers Positive ROI Even in the Conservative Case", 9,
            "[MODEL / ASSUMPTION] Same Measure: 12-Month Risk-Adjusted Net Contribution (Eng-wks × MXN 28K + External Budget)")
 
 rows8 = [
@@ -297,9 +315,9 @@ s8.shapes.add_picture(str(CHARTS / "chart5_roi_and_capacity.png"), Inches(0.65),
 set_notes(s8, "SPEAKER NOTES (60s): Even at a conservative 15% retention save with zero win-back credit, Option A+F is net positive (+MXN 170K). Collections loses MXN 433K and risks 5x credit cannibalization.")
 
 
-# ================= SLIDE 9: VISUAL GANTT / SWIMLANE ROADMAP =================
+# ================= SLIDE 10: VISUAL GANTT / SWIMLANE ROADMAP =================
 s9 = prs.slides.add_slide(BLANK)
-add_header(s9, "08 · Execution Roadmap", "32 Eng-Weeks Fix Retention in Q3–Q4; 40 Weeks Stay Free for 2027", 9,
+add_header(s9, "09 · Execution Roadmap", "32 Eng-Weeks Fix Retention in Q3–Q4; 40 Weeks Stay Free for 2027", 10,
            "Capacity: 20 eng-wks Q3 + 12 eng-wks Q4 (under 36/Q cap)  ·  Red diamond = Q3 Week 12 A/B Go/No-Go Gate")
 
 s9.shapes.add_picture(str(CHARTS / "chart6_gantt_roadmap.png"), Inches(0.65), Inches(1.42), width=Inches(12.03))
@@ -311,9 +329,9 @@ add_text(s9, 0.65, 5.86, 12.03, 0.55,
 set_notes(s9, "SPEAKER NOTES (45s): 20 eng-weeks in Q3, 12 in Q4, 40 preserved as option value. Explicit Not-Doing list protects the squad from scope creep.")
 
 
-# ================= SLIDE 10: GOVERNANCE, MITIGATIONS & THE ASK =================
+# ================= SLIDE 11: GOVERNANCE, MITIGATIONS & THE ASK =================
 s10 = prs.slides.add_slide(BLANK)
-add_header(s10, "09 · Governance & Decision Ask", "Key Risks Are Mitigated Upfront — Approve 32 Eng-Weeks for Q3", 10,
+add_header(s10, "10 · Governance & Decision Ask", "Key Risks Are Mitigated Upfront — Approve 32 Eng-Weeks for Q3", 11,
            "Backed by offline prototype (10/10 tests), full PRD (12 edge cases), & 5-step SPEI incident playbook")
 
 r10 = [

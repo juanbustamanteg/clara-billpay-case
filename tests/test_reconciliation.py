@@ -155,6 +155,62 @@ class TestReconciliationEngine(unittest.TestCase):
         self.assertEqual(strict[0]["error_or_warning_code"], "ERR_OVERPAYMENT")
         self.assertEqual(relaxed[0]["validation_status"], "READY")
 
+    def test_next_day_retry_is_idempotent_and_ignores_rejected_payments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _write_csv(
+                d / "obligations.csv",
+                ["obligation_id", "company_id", "obligation_type", "supplier_id", "source",
+                 "issued_at", "due_at", "due_source", "amount_mxn", "settled_at", "settled_channel", "channel_source"],
+                [["O1", "C1", "SUPPLIER_INVOICE", "S1", "SAT_SYNC", "2026-04-01", "2026-05-01", "ERP", "1000.00", "", "", ""]],
+            )
+            _write_csv(
+                d / "payments.csv",
+                ["payment_id", "company_id", "created_at", "origin", "batch_id", "funding", "provider", "amount_mxn", "status", "fee_mxn"],
+                [
+                    ["P_REJ", "C1", "2026-05-01 09:00:00", "BULK_FILE", "B1", "OWN_FUNDS", "PROV_A", "1000.00", "REJECTED", "0.00"],
+                    ["P_OK", "C1", "2026-05-01 10:00:00", "BULK_FILE", "B1", "OWN_FUNDS", "PROV_A", "1000.00", "SETTLED", "9.00"],
+                ],
+            )
+            _write_csv(
+                d / "payment_allocations.csv",
+                ["allocation_id", "payment_id", "obligation_id", "allocated_mxn", "method", "allocated_at"],
+                [],
+            )
+            run1_rows, run1_sum = simulate_next_day_retry(d)
+            run2_rows, run2_sum = simulate_next_day_retry(d)
+            # Idempotent across repeated T+1 replays
+            self.assertEqual(run1_rows, run2_rows)
+            self.assertEqual(run1_sum, run2_sum)
+            # REJECTED payment never enters reconciliation and never steals O1 from P_OK
+            self.assertEqual(len(run1_rows), 1)
+            self.assertEqual(run1_rows[0]["payment_id"], "P_OK")
+            self.assertEqual(run1_rows[0]["retry_outcome"], "RECOVERED_STAGE1_1TO1")
+
+    def test_multi_invoice_bundle_penny_tolerance(self):
+        bulk = [{"company_id": "C1", "supplier_id": "SUP-B", "amount_mxn": "1000.01", "obligation_ids": "OBL-3;OBL-4"}]
+        res = validate_bulk_file(bulk, self.obligations, self.coverage)
+        self.assertEqual(res[0]["validation_status"], "READY_MULTI_INVOICE")
+
+    def test_cli_out_dir_generates_full_suite_in_one_command(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "data"
+            out = Path(tmp) / "outputs"
+            d.mkdir()
+            _write_csv(d / "companies.csv", ["company_id", "activated_at", "acquisition_channel", "offer_code", "offer_ends_at", "industry", "state", "employee_band", "finance_team_size", "erp_type", "has_own_funds_account", "credit_line_mxn", "analytics_consent"], [["C1", "2025-05-01 10:00:00", "SALES", "", "", "RETAIL", "CDMX", "51-250", "3", "CLOUD_ERP", "Y", "500000", "Y"]])
+            _write_csv(d / "obligations.csv", ["obligation_id", "company_id", "obligation_type", "supplier_id", "source", "issued_at", "due_at", "due_source", "amount_mxn", "settled_at", "settled_channel", "channel_source"], [["O1", "C1", "SUPPLIER_INVOICE", "S1", "SAT_SYNC", "2026-04-01", "2026-05-01", "ERP", "1000.00", "", "", ""]])
+            _write_csv(d / "payments.csv", ["payment_id", "company_id", "created_at", "origin", "batch_id", "funding", "provider", "amount_mxn", "status", "fee_mxn"], [["P1", "C1", "2026-05-01 10:00:00", "BULK_FILE", "B1", "OWN_FUNDS", "PROV_A", "1000.00", "SETTLED", "9.00"]])
+            _write_csv(d / "payment_allocations.csv", ["allocation_id", "payment_id", "obligation_id", "allocated_mxn", "method", "allocated_at"], [])
+            _write_csv(d / "matching_sessions.csv", ["session_id", "company_id", "started_at", "minutes", "payments_linked"], [])
+            _write_csv(d / "data_coverage.csv", ["company_id", "source", "period_start", "period_end", "status", "reason"], [["C1", "SAT_SYNC", "2026-04-01", "2026-06-30", "COMPLETE", ""]])
+            _write_csv(d / "monthly_economics.csv", ["company_id", "month", "settled_payments", "credit_funded_mxn", "payment_fee_revenue_mxn", "financing_fee_revenue_mxn", "cost_of_funds_mxn", "provider_cost_mxn", "support_contacts", "support_cost_mxn", "contribution_mxn"], [["C1", "2026-05", "1", "0", "9", "0", "0", "3", "0", "0", "6"]])
+            _write_csv(d / "dashboard_snapshot.csv", ["cohort_month", "tenure_period", "cohort_size", "companies_with_payment", "retention_pct", "metric_version"], [])
+
+            rc = main(["--data-dir", str(d), "--out-dir", str(out)])
+            self.assertEqual(rc, 0)
+            for fname in ("company_review.csv", "preflight_validation.csv", "reconciliation_recovery.csv", "action_queue.csv", "billpay_workbench.html"):
+                self.assertTrue((out / fname).is_file(), f"Missing {fname}")
+
 
 if __name__ == "__main__":
     unittest.main()

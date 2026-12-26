@@ -71,7 +71,29 @@ def main(argv: Optional[List[str]] = None) -> int:
         default=None,
         help="Optional output HTML for offline interactive BillPay Reconciliation & Retention Workbench",
     )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Shortcut: generate the full end-to-end suite (company_review.csv, preflight_validation.csv, "
+            "reconciliation_recovery.csv, action_queue.csv, billpay_workbench.html) inside this directory."
+        ),
+    )
     args = parser.parse_args(argv)
+
+    if args.out_dir is not None:
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        if args.output == Path("company_review.csv"):
+            args.output = args.out_dir / "company_review.csv"
+        if args.preflight_out is None:
+            args.preflight_out = args.out_dir / "preflight_validation.csv"
+        if args.recovery_out is None:
+            args.recovery_out = args.out_dir / "reconciliation_recovery.csv"
+        if args.action_queue is None:
+            args.action_queue = args.out_dir / "action_queue.csv"
+        if args.report is None:
+            args.report = args.out_dir / "billpay_workbench.html"
 
     # 1. Always compute exact deterministic Annex 1 company_review.csv (zero ML/LLM)
     rows = compute_company_review(args.data_dir)

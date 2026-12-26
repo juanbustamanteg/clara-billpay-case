@@ -112,3 +112,23 @@ flowchart TD
 | **Operational** | Monthly support contacts & manual matching minutes per active bulk payer | `18.5` contacts/mo in pilot pre-V2; `795 hrs` manual matching | `-50%` support contacts & `-60%` manual minutes | Support cost must remain `< 0.8%` of net financing margin. |
 | **Safety Guardrail** | False-positive auto-matches (wrong invoice linked) | `0.0%` target | `0.0%` (strict deterministic matching only) | Any `>0.1%` misallocation rate triggers immediate rollback of retry rule. |
 | **Safety Guardrail** | Bulk file checkout abandonment rate | Baseline measured via Option F | `< 5%` increase in drop-off | If mandatory UUID causes `>10%` upload abandonment, allow 1-click "Assign Candidate UUID" before hard-blocking. |
+
+---
+
+## 7. Option F Event Instrumentation & Non-Negotiable Payments SLOs
+
+To guarantee causal measurement during Q3's controlled rollout (even for the `29.2%` of accounts with `analytics_consent = N`, where backend payment telemetry provides 100% coverage), Engineering will emit five structured backend events:
+
+| Event Name | Trigger | Key Properties | Metric Powered |
+|---|---|---|---|
+| `bulk_preflight_validated` | Bulk CSV submitted to validator | `company_id`, `batch_id`, `row_count`, `ready_count`, `blocked_count`, `needs_uuid_count`, `latency_ms` | Upload abandonment guardrail & error-code distribution |
+| `bulk_uuid_candidate_accepted` | Analyst clicks 1-click suggested UUID | `company_id`, `obligation_id`, `match_type` (`1to1` / `bundle`) | Proves 1-click mitigation eliminates manual folio typing |
+| `next_day_retry_completed` | T+1 provider detail file processed | `provider`, `payments_scanned`, `recovered_s1`, `recovered_s2`, `ambiguous_count`, `idempotent_skips` | Primary North Star (`not_auto_matched_share_3m < 4%`) |
+| `reconciliation_exception_resolved` | Analyst links ambiguous payment in UI | `company_id`, `payment_id`, `resolution_seconds` | Operational efficiency (-60% manual matching minutes) |
+| `sat_sync_reconnected` | Customer restores `DISCONNECTED` SAT/ERP | `company_id`, `source`, `days_disconnected` | Coverage health (`INSUFFICIENT_DATA` recovery) |
+
+**Non-Negotiable Engineering SLOs** (see [`ARCHITECTURE-SPEI-RECONCILIATION.md`](ARCHITECTURE-SPEI-RECONCILIATION.md)):
+- **False-positive auto-links:** `0.0%` (strict deterministic matching; ties always route to `EXCEPTION_AMBIGUOUS`).
+- **Pre-flight validation latency:** `p99 < 500ms` for a 500-row batch.
+- **T+1 retry idempotency:** `100%` (re-running on the same provider file produces zero duplicate allocations).
+

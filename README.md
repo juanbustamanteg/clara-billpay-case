@@ -49,7 +49,9 @@ Everything in this repository is organized into four clean layers so reviewers c
 ### C. Product Documentation & Brand Assets
 | Path | Role |
 |---|---|
-| [`docs/PRD-bulk-v2-reconciliation-engine.md`](docs/PRD-bulk-v2-reconciliation-engine.md) | Full Senior PM Product Requirements Document: data-backed problem statement, buyer/user personas & JTBD, scope in/out, **Mermaid End-to-End Happy Path diagram**, **12-row Edge Cases & Failure Modes matrix**, success metrics, guardrails, and kill triggers. |
+| [`docs/PRD-bulk-v2-reconciliation-engine.md`](docs/PRD-bulk-v2-reconciliation-engine.md) | Full Senior PM Product Requirements Document: data-backed problem statement, buyer/user personas & JTBD, scope in/out, **Mermaid End-to-End Happy Path diagram**, **12-row Edge Cases matrix**, Option F event instrumentation, SLOs & kill triggers. |
+| [`docs/ARCHITECTURE-SPEI-RECONCILIATION.md`](docs/ARCHITECTURE-SPEI-RECONCILIATION.md) | **Payments Engineering Architecture:** formal Mermaid SPEI & Reconciliation state machine, 3-layer idempotency & double-debit prevention contract, async `PROV_A` (T+1) vs `PROV_B` architecture, and non-functional SLOs. |
+| [`samples/sample_bulk_v2.csv`](samples/sample_bulk_v2.csv) | Ready-to-run sample bulk payment layout exercising happy-path, multi-invoice bundle, partial payment, missing UUID, duplicate, overpayment, and already-settled blocks. |
 | [`assets/`](assets/) | Official Clara SVG & transparent PNG brand assets (`clara-logo-white.svg`, `clara-logo-navy.svg`, PNGs) embedded offline in the HTML Workbench, One-Page Memo, and companion slides. |
 
 ### D. Peripherals, Diagnostics & Automated Tests
@@ -75,19 +77,13 @@ Everything in this repository is organized into four clean layers so reviewers c
 python3 run.py --data-dir /path/to/unseen_data_folder --output company_review.csv
 ```
 
-### B. Full End-to-End Pipeline (Annex 1 + Pre-Flight Validator + Next-Day Retry + Clara Workbench UI)
+### B. Full End-to-End Pipeline (One Short Command via `--out-dir`)
 ```bash
-python3 run.py \
-  --data-dir ./data \
-  --output company_review.csv \
-  --preflight-out preflight_validation.csv \
-  --recovery-out reconciliation_recovery.csv \
-  --action-queue action_queue.csv \
-  --report billpay_workbench.html
+python3 run.py --data-dir ./data --bulk-file samples/sample_bulk_v2.csv --out-dir ./outputs
 ```
-*(Pass `--bulk-file path/to/custom_bulk_v2.csv` to validate any custom upload; when omitted, the CLI builds a realistic 7-row batch from `data/obligations.csv` exercising happy-path and edge-case blocks.)*
+*(Generates `company_review.csv`, `preflight_validation.csv`, `reconciliation_recovery.csv`, `action_queue.csv`, and the offline Clara HTML Workbench `billpay_workbench.html` in `./outputs/`. Omit `--bulk-file` to auto-generate a realistic batch from `data/obligations.csv`.)*
 
-### C. Run Automated Test Suite (`10 tests in ~0.02s`, Offline)
+### C. Run Automated Test Suite (`13 tests in ~0.02s`, Offline)
 ```bash
 python3 -m unittest discover -s tests -v
 ```

@@ -6,7 +6,10 @@
 
 > **Prepared by:** Juan Bustamante (Product Lead Candidate, Payments Mexico)  
 > **Runtime:** 100% offline, zero-dependency **Python 3.9+** (standard library only — no `pip install`, no virtual environment, no internet required)  
-> **Data Cut:** Monday, July 6, 2026 — 09:00 CDMX (packet through July 5, 2026 23:59:59)
+> **Data Cut:** Monday, July 6, 2026 — 09:00 CDMX (packet through July 5, 2026 23:59:59)  
+> **Executive Deliverables Included in Repo:**  
+> - **One-Page Investment Recommendation Memo (EN, strictly 1 page):** [`deliverables/BillPay-Mexico-One-Page-Memo.pdf`](deliverables/BillPay-Mexico-One-Page-Memo.pdf) ([Markdown](deliverables/BillPay-Mexico-One-Page-Memo.md))  
+> - **Live-Session Companion Executive Deck (11 slides + Speaker Notes):** [`deliverables/BillPay-Mexico-Executive-Deck.pptx`](deliverables/BillPay-Mexico-Executive-Deck.pptx)
 
 ---
 
